@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee}</style><title>hijack-link</title><h1>hijack-link</h1>
+<a id=go href='/next.html' style='color:#8cf;font-size:24px'>Episode 2</a>
+<script>
+// Popunder library: the first click anywhere opens the ad and cancels what you clicked.
+let popped = false;
+document.addEventListener('click', event => {
+  if (popped) return;
+  popped = true;
+  window.open('http://adnet.test:8777/ad.html?t=hijack-link');
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+</script>

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>anchor-click</title>
+<style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee} #go{position:absolute;left:40px;top:80px;width:200px;height:60px;font-size:20px}</style>
+<h1>anchor-click</h1>
+<button id=go>Play</button>
+<script>document.addEventListener('click', () => {
+  const a = document.createElement('a'); a.href = 'http://adnet.test:8777/ad.html?t=anchor-click'; a.target = '_blank'; a.click();
+});</script>

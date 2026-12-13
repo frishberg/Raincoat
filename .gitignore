@@ -1,0 +1,4 @@
+# nothing built or downloaded lives here
+*.log
+.DS_Store
+Thumbs.db

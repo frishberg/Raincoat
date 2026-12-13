@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The same coat hanging empty: Raincoat is off for this tab. -->
+  <path d="M16 2.6c-4.7 0-7.6 3.7-7.6 8.6v.9l-4 5.3c-.5.7-.8 1.5-.8 2.4V28c0 .9.7 1.6 1.6 1.6h21.6c.9 0 1.6-.7 1.6-1.6v-8.2c0-.9-.3-1.7-.8-2.4l-4-5.3v-.9c0-4.9-2.9-8.6-7.6-8.6Z" fill="none" stroke="#8a867c" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="16" cy="11.4" rx="4.1" ry="4.5" fill="none" stroke="#8a867c" stroke-width="1.6"/>
+  <path d="M16 17.6v12" stroke="#8a867c" stroke-width="2"/>
+</svg>

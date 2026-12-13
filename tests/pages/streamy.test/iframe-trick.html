@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>iframe-trick</title>
+<style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee} #go{position:absolute;left:40px;top:80px;width:200px;height:60px;font-size:20px}</style>
+<h1>iframe-trick</h1>
+<button id=go>Play</button>
+<script>document.addEventListener('click', () => {
+  const f = document.createElement('iframe'); f.style.display = 'none'; document.body.append(f);
+  f.contentWindow.open('http://adnet.test:8777/ad.html?t=iframe-trick');
+});</script>

@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee;min-height:100vh}</style><title>fade-in-signin</title><h1>fade-in-signin</h1><a href="/next.html" style="position:fixed;right:40px;top:120px;font-size:22px;z-index:1">A page link under the box</a>
+<!-- Like Google One Tap: a fixed box that starts fully see-through and fades in. -->
+<div id=box style="position:fixed;right:20px;top:20px;width:390px;height:330px;opacity:0;transition:opacity .4s;z-index:100">
+  <div style="background:#fff;color:#111;height:100%;padding:20px;box-sizing:border-box">Sign in to Streamy with Google
+  <button id=go onclick="window.played=(window.played||0)+1" style="display:block;margin-top:40px;font-size:18px">Continue as Aron</button></div></div>
+<script>setTimeout(() => { document.getElementById('box').style.opacity = '1'; }, 900);</script>

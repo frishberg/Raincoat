@@ -1,0 +1,494 @@
+/* Raincoat's in-page UI. Lives in a closed shadow root, so the page can't restyle it. */
+
+:host { all: initial; }
+
+.stack {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+  pointer-events: none;
+  font: 500 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.toast {
+  --ink: #1b1a17;
+  --coat: #ffd23f;
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 340px;
+  box-sizing: border-box;
+  padding: 12px 36px 12px 12px;
+  background: var(--coat);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: arrive 420ms cubic-bezier(.2, 1.4, .4, 1) both;
+}
+
+.toast.off { --coat: #e9e4d6; }
+.toast.risky { --coat: #ffb3a7; }
+.toast.leaving { animation: leave 260ms ease-in both; }
+.toast.bump { animation: bump 260ms ease-out; }
+
+@keyframes arrive {
+  from { transform: translateX(120%) rotate(4deg); }
+  to { transform: none; }
+}
+@keyframes leave {
+  to { transform: translateY(12px); opacity: 0; }
+}
+@keyframes bump {
+  40% { transform: scale(1.04) rotate(-1deg); }
+}
+
+/* The little coat. Every time something is blocked a raindrop hits it and splashes off. */
+.drop {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.coat {
+  width: 34px;
+  height: 34px;
+  display: block;
+  animation: shrug 420ms ease-out 620ms both;
+}
+@keyframes shrug {
+  40% { transform: translateY(2px) scaleY(.94); }
+}
+.bead {
+  position: absolute;
+  left: 23px;
+  top: -30px;
+  width: 8px;
+  height: 11px;
+  background: #4aa8ff;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  animation: fall 520ms cubic-bezier(.5, 0, 1, .6) 140ms both;
+}
+.splash {
+  position: absolute;
+  left: 7px;
+  top: -4px;
+  width: 20px;
+  height: 6px;
+  opacity: 0;
+  background:
+    radial-gradient(circle, #4aa8ff 2px, transparent 2.5px) 0 0 / 7px 6px no-repeat,
+    radial-gradient(circle, #4aa8ff 2px, transparent 2.5px) 100% 0 / 7px 6px no-repeat;
+  animation: splash 420ms ease-out 640ms both;
+}
+@keyframes fall {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(30px) scaleY(.6); opacity: 0; }
+}
+@keyframes splash {
+  0% { opacity: 1; transform: scaleX(.3); }
+  100% { opacity: 0; transform: scaleX(1.8) translateY(-8px); }
+}
+
+.text { min-width: 0; flex: 1; }
+.title {
+  font-weight: 750;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.line {
+  margin-top: 2px;
+  font-size: 12.5px;
+  opacity: .78;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--ink);
+}
+.action {
+  flex: none;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: #fff8dc;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.action:hover { background: #fff; }
+.action.quiet {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  opacity: .7;
+}
+.action.quiet:hover { opacity: 1; background: none; }
+.action:active { transform: translate(1px, 1px); }
+.close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  opacity: .55;
+}
+.close:hover { opacity: 1; }
+
+/* The gauge: one card that settles into a small chip and ticks up, instead of a pile. */
+.gauge { flex-wrap: wrap; row-gap: 0; transition: width 260ms ease, padding 260ms ease; }
+.gauge.chip {
+  width: auto;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: default;
+  animation: settle 320ms ease-out both;
+}
+.gauge.chip .drop, .gauge.chip .coat { width: 26px; height: 26px; }
+.gauge.chip .bead { left: 17px; }
+.gauge.chip .splash { left: 3px; }
+.gauge.chip .close { display: none; }
+@keyframes settle {
+  from { transform: scale(1.08); }
+}
+.chip-words {
+  font-weight: 750;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* How many, on the coat's shoulder. */
+.tally {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  animation: bump 300ms ease-out 640ms both;
+}
+
+/* Hover: the recent list unrolls under it, each with its own way through. */
+.recent { display: none; }
+.gauge.listing { width: 340px; border-radius: 14px; padding-right: 36px; }
+.gauge.listing .close { display: block; }
+.gauge.listing .recent {
+  display: block;
+  flex-basis: 100%;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+  border-top: 2px dotted rgba(27, 26, 23, .35);
+  max-height: 260px;
+  overflow: auto;
+}
+.recent li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  animation: stat-in 220ms ease-out both;
+}
+.recent li + li { border-top: 1px solid rgba(27, 26, 23, .12); }
+.recent li:nth-child(2) { animation-delay: 30ms; }
+.recent li:nth-child(3) { animation-delay: 60ms; }
+.recent li:nth-child(4) { animation-delay: 90ms; }
+.recent li:nth-child(5) { animation-delay: 120ms; }
+.recent li:nth-child(6) { animation-delay: 150ms; }
+.what { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; }
+.what small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: .7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.times { font-variant-numeric: tabular-nums; opacity: .6; }
+.recent li.risky .what { color: #9a1a0a; }
+.action.small { padding: 3px 8px; font-size: 11.5px; border-radius: 7px; }
+.action:disabled { opacity: .5; cursor: default; transform: none; }
+
+/* ClickFix alarm */
+.alarm {
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: repeating-linear-gradient(-45deg, #b3001b 0 28px, #a10018 28px 56px);
+  font: 500 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  animation: alarm-in 240ms ease-out both;
+}
+.alarm.leaving { animation: leave 300ms ease-in both; }
+@keyframes alarm-in {
+  from { opacity: 0; }
+}
+.alarm-box {
+  max-width: 620px;
+  padding: 32px 34px;
+  background: #1b1a17;
+  border: 3px solid #ffd23f;
+  border-radius: 18px;
+  box-shadow: 8px 8px 0 #ffd23f;
+  animation: shake 520ms ease-out 200ms both;
+}
+@keyframes shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.alarm-kicker {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #ffd23f;
+  color: #1b1a17;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.alarm h1 {
+  margin: 14px 0 10px;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.alarm p { margin: 0 0 10px; opacity: .9; }
+.alarm-rule { font-weight: 700; color: #ffd23f; opacity: 1; }
+.alarm-label { margin-top: 16px; font-size: 13px; opacity: .7; }
+.alarm-code {
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: #000;
+  color: #ff8a8a;
+  border-radius: 10px;
+  font: 13px/1.4 ui-monospace, Consolas, monospace;
+}
+.alarm-ok {
+  margin-top: 22px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffd23f;
+  color: #1b1a17;
+  font-weight: 800;
+}
+.alarm-ok:hover { background: #ffe27a; }
+
+/* The after-movie card: a cinema ticket. */
+.ticket {
+  pointer-events: auto;
+  --ink: #1b1a17;
+  --coat: #ffd23f;
+  --paper: #fff8e6;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483647;
+  display: flex;
+  width: 400px;
+  font: 500 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  filter: drop-shadow(5px 5px 0 var(--ink));
+  animation: ticket-in 620ms cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.ticket.leaving { animation: ticket-out 300ms ease-in both; }
+@keyframes ticket-in {
+  from { transform: translateY(130%) rotate(-6deg); }
+  to { transform: rotate(-1.2deg); }
+}
+@keyframes ticket-out {
+  from { transform: rotate(-1.2deg); }
+  to { transform: translateY(40px) rotate(3deg); opacity: 0; }
+}
+
+/* The torn-off stub, with a perforated edge (little bites out of both sides of the seam). */
+.stub {
+  flex: none;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--coat);
+  border: 2px solid var(--ink);
+  border-right: 2px dashed var(--ink);
+  border-radius: 12px 0 0 12px;
+}
+.stub-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .22em;
+}
+.ticket-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 16px 18px 14px;
+  background:
+    radial-gradient(circle at 0 0, transparent 9px, var(--paper) 9.5px) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 9px, var(--paper) 9.5px) 0 100% / 100% 51% no-repeat;
+  border: 2px solid var(--ink);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  overflow: hidden;
+}
+.kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .6;
+}
+.movie {
+  margin-top: 4px;
+  font-size: 27px;
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.runtime { margin-top: 4px; font-size: 13px; opacity: .7; }
+
+.stats {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 2px dotted rgba(27, 26, 23, .35);
+}
+.stats li {
+  padding: 2px 0;
+  font-size: 14.5px;
+  animation: stat-in 300ms ease-out both;
+}
+.stats b {
+  display: inline-block;
+  min-width: 2.2ch;
+  font-size: 17px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.stats .quiet { opacity: .7; }
+@keyframes stat-in {
+  from { opacity: 0; transform: translateX(-8px); }
+}
+
+/* The rubber stamp that thumps on once the numbers are in. */
+.stamp {
+  position: absolute;
+  right: 18px;
+  bottom: 22px;
+  padding: 4px 10px;
+  border: 3px solid #c3122f;
+  border-radius: 8px;
+  color: #c3122f;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  transform: rotate(-12deg);
+  mix-blend-mode: multiply;
+  opacity: .85;
+  animation: stamp 380ms cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes stamp {
+  from { transform: rotate(-12deg) scale(2.4); opacity: 0; }
+  to { transform: rotate(-12deg) scale(1); opacity: .85; }
+}
+
+.ticket-buttons { display: flex; gap: 8px; margin-top: 14px; }
+.ticket-buttons button {
+  padding: 7px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 750;
+}
+.ticket-copy { background: #fff; }
+.ticket-close { background: var(--coat); }
+.ticket-buttons button:active { transform: translate(1px, 1px); }
+.ticket-note { margin-top: 8px; font-size: 12px; opacity: .6; }
+
+/* The sketchy-vibe card: top right, right under where the toolbar button is. The bare grey
+   coat, getting rained on. */
+.vibe-spot {
+  position: fixed;
+  right: 18px;
+  top: 14px;
+  z-index: 2147483647;
+  font: 500 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.toast.vibe {
+  --coat: #fff8e6;
+  width: 360px;
+  align-items: flex-start;
+  animation: drop-in 520ms cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.toast.vibe.leaving { animation: leave 260ms ease-in both; }
+@keyframes drop-in {
+  from { transform: translateY(-140%) rotate(-3deg); }
+  to { transform: none; }
+}
+.vibe .line { -webkit-line-clamp: 3; }
+.vibe-buttons { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.vibe-buttons .action:not(.quiet) { background: #ffd23f; }
+.vibe-buttons .action:not(.quiet):hover { background: #ffe27a; }
+.rain {
+  position: absolute;
+  top: -8px;
+  width: 3px;
+  height: 8px;
+  border-radius: 2px;
+  background: #4aa8ff;
+  opacity: 0;
+  animation: rain 1100ms linear infinite;
+}
+.rain.r1 { left: 2px; animation-delay: 0ms; }
+.rain.r2 { left: 16px; animation-delay: 380ms; }
+.rain.r3 { left: 29px; animation-delay: 740ms; }
+@keyframes rain {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: .9; }
+  100% { transform: translateY(46px); opacity: 0; }
+}

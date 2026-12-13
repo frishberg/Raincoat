@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee;min-height:100vh}</style><title>ad-frame-curtain</title><h1>ad-frame-curtain</h1><div class=player style="position:relative;width:640px;height:360px;margin-top:40px;background:#000"><video id=video style="width:100%;height:100%" onclick="window.played=(window.played||0)+1"></video></div>
+<script>
+// Like 1moreseed: a blank full-screen frame the ad script draws its "Download ... Play Now" ad into.
+const f = document.createElement('iframe'); f.id = 'modal';
+f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647';
+document.body.append(f);
+f.contentDocument.body.innerHTML = '<div style="margin:120px auto;width:420px;padding:20px;background:#3af;color:#fff;font:20px system-ui">Download GAME for PC<br><button id=play>Play Now</button></div>';
+f.contentDocument.body.style.margin = '0';
+f.contentDocument.addEventListener('click', () => window.open('http://adnet.test:8777/ad.html?t=ad-frame-curtain'));
+</script>

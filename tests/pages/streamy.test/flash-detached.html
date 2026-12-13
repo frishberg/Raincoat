@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee;min-height:100vh}</style><title>flash-detached</title><h1>flash-detached</h1><button id=go onclick='window.played = (window.played || 0) + 1' style='position:absolute;left:40px;top:80px;width:200px;height:60px;font-size:20px'>Server 2</button>
+<script>document.addEventListener('click', e => { if (!e.isTrusted) return;
+  const a = document.createElement('a'); a.href = 'http://adnet.test:8777/ad.html?t=flash-detached'; a.target = '_blank';
+  a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+});</script>

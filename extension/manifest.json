@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "Raincoat",
+  "version": "1.0.0",
+  "description": "One click and the tab you're on can't open new tabs, redirect you, mess with your clipboard, or push downloads at you. No servers, no data collection.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "raincoat@aronfrishberg.com",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/raincoat-48.png",
+    "96": "icons/raincoat-96.png",
+    "128": "icons/raincoat-128.png"
+  },
+  "permissions": [
+    "tabs",
+    "webNavigation",
+    "webRequest",
+    "webRequestBlocking",
+    "downloads",
+    "scripting",
+    "storage",
+    "menus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "site.js",
+      "vibe-model.js",
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_icon": "icons/off.svg",
+    "default_title": "Raincoat is off. Click to protect this tab."
+  },
+  "commands": {
+    "toggle": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Turn Raincoat on or off for this tab"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "site.js",
+        "looks.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "toast.css",
+        "icons/on.svg",
+        "icons/off.svg"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

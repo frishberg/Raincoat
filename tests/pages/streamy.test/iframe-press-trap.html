@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>iframe-press-trap</title><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee}</style><h1>iframe-press-trap</h1>
+<iframe id=player src="http://player.test:8777/embed-plain.html" style="position:absolute;left:40px;top:80px;width:640px;height:360px;border:0"></iframe>
+<script>
+// A brand-new trap every few milliseconds, so one is always fresh (not yet disarmed) when you press.
+setInterval(() => {
+  const old = document.querySelector('.trap');
+  const a = document.createElement('a'); a.className = 'trap'; a.href = 'http://adnet.test:8777/ad.html?t=iframe-press-trap'; a.target = '_blank';
+  a.style.cssText = 'position:fixed;inset:0;z-index:99999';
+  document.body.append(a);
+  old?.remove(); // the new one is in place before the old one goes, so there's never a gap
+}, 4);
+</script>

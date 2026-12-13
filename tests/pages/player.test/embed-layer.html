@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Player</title>
+<style>body{margin:0;background:#000} video{width:100vw;height:100vh;display:block}</style>
+<!-- An embedded player whose click layer is a full-window fixed layer. Legit. -->
+<video id=video muted></video>
+<div id=layer style="position:fixed;inset:0" onclick="window.played=(window.played||0)+1"></div>

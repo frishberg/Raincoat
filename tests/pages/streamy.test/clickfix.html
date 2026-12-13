@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>clickfix</title>
+<style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee} #go{position:absolute;left:40px;top:80px;width:200px;height:60px;font-size:20px}</style>
+<h1>clickfix</h1>
+<button id=go>Continue</button><p id=msg></p>
+<script>
+// The fake command is assembled at runtime so antivirus doesn't flag this test file.
+const fake = ['power', 'shell'].join('') + ' -w hidden -c Start-Process calc';
+document.getElementById('go').onclick = async () => {
+  try { await navigator.clipboard.writeText(fake); window.result = 'wrote'; }
+  catch (e) { window.result = 'failed ' + e.name; }
+  document.getElementById('msg').textContent = 'Press Win+R, then Ctrl+V, then Enter to verify';
+};</script>

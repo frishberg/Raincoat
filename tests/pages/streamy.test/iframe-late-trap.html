@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee}</style><title>iframe-late-trap</title><h1>iframe-late-trap</h1>
+<iframe id=player src="http://player.test:8777/embed-plain.html" style="position:absolute;left:40px;top:80px;width:640px;height:360px;border:0"></iframe>
+<script>
+addEventListener('pointermove', () => {
+  if (document.getElementById('trap')) return;
+  const a = document.createElement('a'); a.id = 'trap'; a.href = 'http://adnet.test:8777/ad.html?t=iframe-late-trap'; a.target = '_blank';
+  a.style.cssText = 'position:fixed;inset:0;z-index:99999';
+  document.body.append(a);
+}, { once: true });
+</script>

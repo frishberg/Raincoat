@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Raincoat</title>
+  <link rel="icon" href="icons/on.svg">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <!-- Today, as a weather report -->
+  <header class="studio" id="studio">
+    <div class="rainfx" id="rainfx" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="bug"><span class="live"><i></i>RAINCOAT WEATHER</span><span class="clock" id="clock"></span></div>
+      <div class="middle">
+      <div class="now">
+        <svg viewBox="0 0 210 170" id="bigicon" aria-hidden="true"></svg>
+        <div class="num" id="today">0</div>
+        <div class="cond">
+          <div class="k" id="when">TODAY</div>
+          <div class="w" id="condition"></div>
+          <dl id="conditions"></dl>
+        </div>
+      </div>
+      <div class="warning" id="warning" hidden></div>
+      <div class="week" id="week"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="welcome box" hidden>
+      <button class="x" id="welcome-close" title="Got it">×</button>
+      <h2>You're set. Here's the whole thing:</h2>
+      <ol>
+        <li><b>Pin the hood</b> to your toolbar (puzzle-piece menu → pin Raincoat).</li>
+        <li>On a sketchy site, <b>click the hood</b> or press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>. It turns yellow.</li>
+        <li>That tab now can't open tabs, redirect you, touch your clipboard, or download anything. That's it.</li>
+      </ol>
+      <p>Right-click the hood for <b>Always protect this site</b>.</p>
+    </section>
+
+    <!-- Every site, as a row of drops -->
+    <section class="bysite">
+      <div class="top">
+        <div><div class="eyebrow" id="since"></div><h1><span id="total">0</span> kept off, site by site</h1></div>
+        <div class="key" id="key"></div>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="box table">
+        <div id="rows"></div>
+        <p class="empty" id="rows-empty" hidden>Nothing yet. Turn Raincoat on somewhere sketchy and it shows up here.</p>
+        <form class="add" id="add-site">
+          <input id="site-input" placeholder="Always protect another site, like streamy.to" autocomplete="off" spellcheck="false">
+          <button>Add</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="promise">
+      <b>Local weather only.</b> Raincoat has no server. It never sends anything anywhere: no analytics,
+      no accounts. Everything on this page lives only in your browser.
+    </footer>
+    <p class="made">Made by <a class="me" href="https://aronfrishberg.com/" target="_blank" rel="noopener">Aron Frishberg <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+  </main>
+
+  <div class="ticker" id="ticker" hidden><div class="tl">LATEST</div><div class="tt" id="ticker-text"></div></div>
+  <div class="tip" id="tip"></div>
+
+  <script src="site.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

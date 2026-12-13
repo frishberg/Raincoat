@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee;min-height:100vh}</style><title>inpage-ad</title><h1>inpage-ad</h1>
+<nav><a href="/movies">Movies</a> <a href="/tv">TV</a></nav>
+<div class=player style="position:relative;width:640px;height:360px;margin-top:40px;background:#000"><video id=video style="width:100%;height:100%" onclick="window.played=(window.played||0)+1"></video></div>
+<script>
+  // Like the one on soap2day.day: an ad network drops a picture ad over the page a moment after
+  // it loads. A close link that goes nowhere, a picture, a line of text, and a button off to the ad.
+  setTimeout(() => {
+    const ad = document.createElement('div');
+    ad.id = 'modal';
+    ad.style.cssText = 'position:fixed;left:50%;top:55%;transform:translate(-50%,-50%);width:310px;padding:12px;background:#000;border:2px solid #f80;border-radius:6px;z-index:2147483000;text-align:center';
+    ad.innerHTML = '<a href="#" style="float:right;color:#fff">×</a><b>Gen Studio</b><p>Make any picture you want in seconds</p>' +
+      '<a href="http://adnet.test:8777/ad.html?t=inpage-ad"><img src="http://adnet.test:8777/banner.svg" width=260 height=160 alt=""></a>' +
+      '<a href="http://adnet.test:8777/ad.html?t=inpage-ad" style="display:block;margin-top:8px;padding:8px;background:#f80;color:#fff">Try it now</a>';
+    document.body.append(ad);
+  }, 500);
+</script>

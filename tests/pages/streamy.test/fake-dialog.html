@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#eee;color:#111;min-height:100vh}</style><title>fake-dialog</title><h1>fake-dialog</h1>
+<div class=player style="position:relative;width:640px;height:360px;margin-top:40px;background:#000"><video id=video style="width:100%;height:100%" onclick="window.played=(window.played||0)+1"></video></div>
+<script>
+  // Copied from 0123movies.email: an ad network draws a fake Firefox alert in a blank iframe.
+  // Its title is the site's own address; OK opens the ad.
+  const modal = document.createElement('iframe');
+  modal.id = 'modal';
+  modal.style.cssText = 'position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);width:210px;height:105px;border:0;z-index:2147483647';
+  document.body.append(modal);
+  const d = modal.contentDocument;
+  d.open();
+  d.write('<body style="margin:0;background:#000;color:#fff;font:13px system-ui;padding:10px"><div style="font-weight:600">' + location.hostname + '</div><p>Please install <b>Opera GX</b> to unlock the content.</p><button data-onClose="0">CANCEL</button> <button data-onOpen="0" id=ok>OK</button></body>');
+  d.close();
+  d.getElementById('ok').onclick = () => window.open('http://adnet.test:8777/ad.html?t=fake-dialog');
+</script>

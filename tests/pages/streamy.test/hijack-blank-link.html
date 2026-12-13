@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee}</style><title>hijack-blank-link</title><h1>hijack-blank-link</h1>
+<a id=go href='http://legit.test:8777/article.html?download' target=_blank rel=noopener style='color:#8cf;font-size:24px'>Download Game Torrent Link</a>
+<script>
+// Like igg-games.com: on every click the popunder script opens its ad, then cancels your click
+// and stops it before it reaches the link. Your real download link (new tab) never opens.
+document.addEventListener('click', event => {
+  window.open('http://adnet.test:8777/ad.html?t=hijack-blank-link');
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+</script>

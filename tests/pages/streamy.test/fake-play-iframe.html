@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee;min-height:100vh}</style><title>fake-play-iframe</title><h1>fake-play-iframe</h1>
+<iframe id=player src="http://player.test:8777/embed-plain.html" style="position:absolute;left:40px;top:80px;width:640px;height:360px;border:0"></iframe>
+<div id=fake style="position:absolute;left:40px;top:80px;width:640px;height:360px;z-index:50;display:grid;place-items:center;background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>') ,rgba(0,0,0,.4);cursor:pointer">
+  <span style="font-size:42px">▶ HD</span></div>
+<script>fake.addEventListener('click', () => window.open('http://adnet.test:8777/ad.html?t=fake-play-iframe'));</script>

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee}</style><title>trap-over-newtab-link</title><h1>trap-over-newtab-link</h1>
+<a id=go href='http://legit.test:8777/article.html?from-trap' target=_blank style='color:#8cf;font-size:24px;position:absolute;left:40px;top:80px'>Read the review (new tab)</a>
+<script>
+addEventListener('pointermove', () => {
+  if (document.getElementById('trap')) return;
+  const a = document.createElement('div'); a.id = 'trap';
+  a.style.cssText = 'position:fixed;inset:0;z-index:99999';
+  a.onclick = () => window.open('http://adnet.test:8777/ad.html?t=trap-over-newtab-link');
+  document.body.append(a);
+}, { once: true });
+</script>

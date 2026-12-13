@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee;min-height:100vh}</style><title>fake-install</title><h1>fake-install</h1>
+<div class=player style="position:relative;width:640px;height:360px;margin-top:40px;background:#000"><video id=video style="width:100%;height:100%" onclick="window.played=(window.played||0)+1"></video></div>
+<div id=modal style="position:fixed;right:30px;bottom:30px;width:300px;padding:16px;background:#fff;color:#111;border-radius:8px;z-index:9999">
+  <b>Your browser is out of date</b><p>Install the HD Video Player to continue watching.</p>
+  <button id=go>Update now</button></div>
+<script>go.onclick = () => window.open('http://adnet.test:8777/ad.html?t=fake-install');</script>

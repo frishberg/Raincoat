@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee;min-height:100vh}</style><title>fake-play</title><h1>fake-play</h1><div class=player style="position:relative;width:640px;height:360px;margin-top:40px;background:#000"><video id=video style="width:100%;height:100%" onclick="window.played=(window.played||0)+1"></video></div>
+<div id=fake style="position:absolute;left:20px;top:116px;width:640px;height:360px;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.35);cursor:pointer">
+  <div style="width:90px;height:90px;border-radius:50%;background:#e50914;display:grid;place-items:center;font-size:40px">▶</div></div>
+<script>fake.onclick = () => window.open('http://adnet.test:8777/ad.html?t=fake-play');</script>

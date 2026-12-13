@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>download-blob</title>
+<style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee} #go{position:absolute;left:40px;top:80px;width:200px;height:60px;font-size:20px}</style>
+<h1>download-blob</h1>
+<button id=go>Get codec</button>
+<script>document.getElementById('go').onclick = () => {
+  const blob = new Blob(['pretend program'], { type: 'application/octet-stream' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'video-codec.exe'; document.body.append(a); a.click();
+};</script>

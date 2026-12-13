@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee}</style><title>overlay-mousedown</title><h1>overlay-mousedown</h1>
+<!-- A player that reacts on mouse-down, not click, with a trap planted just before the press. -->
+<div id=player style='position:absolute;left:40px;top:80px;width:640px;height:360px;background:#000'>
+  <video id=video style='width:100%;height:100%' muted></video>
+  <div id=layer style='position:absolute;inset:0' onmousedown='window.played=(window.played||0)+1'></div>
+</div>
+<script>
+addEventListener('pointermove', () => {
+  if (document.getElementById('trap')) return;
+  const a = document.createElement('a'); a.id = 'trap'; a.href = 'http://adnet.test:8777/ad.html?t=overlay-mousedown'; a.target = '_blank';
+  a.style.cssText = 'position:fixed;inset:0;z-index:99999';
+  document.body.append(a);
+}, { once: true });
+</script>

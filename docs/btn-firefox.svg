@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="62" viewBox="0 0 210 62" role="img" aria-label="Get Raincoat for Firefox">
+  <rect x="1" y="1" width="208" height="60" rx="14" fill="#ffd23f" stroke="#1b1a17" stroke-width="2"/>
+  <g transform="translate(18,15) scale(1)">
+    <path d="M16 2.6c-4.7 0-7.6 3.7-7.6 8.6v.9l-4 5.3c-.5.7-.8 1.5-.8 2.4V28c0 .9.7 1.6 1.6 1.6h21.6c.9 0 1.6-.7 1.6-1.6v-8.2c0-.9-.3-1.7-.8-2.4l-4-5.3v-.9c0-4.9-2.9-8.6-7.6-8.6Z" fill="#fff8dc" stroke="#1b1a17" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="16" cy="11.4" rx="4.1" ry="4.5" fill="#1b1a17"/>
+    <path d="M16 17.6v12" stroke="#1b1a17" stroke-width="2"/>
+  </g>
+  <text x="60" y="27" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#1b1a17" fill-opacity="0.7">FREE ADD-ON FOR</text>
+  <text x="60" y="46" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1b1a17">Firefox</text>
+</svg>

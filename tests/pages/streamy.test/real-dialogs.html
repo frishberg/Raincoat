@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee;min-height:100vh}</style><title>real-dialogs</title><h1>real-dialogs</h1><div class=player style="position:relative;width:640px;height:360px;margin-top:40px;background:#000"><video id=video style="width:100%;height:100%" onclick="window.played=(window.played||0)+1"></video></div>
+<div id=cookies style="position:fixed;left:0;right:0;bottom:0;padding:16px;background:#333;z-index:900">We use cookies to make the site work. <button id=accept onclick="window.accepted=true">Accept</button></div>
+<div id=login style="position:fixed;right:20px;top:20px;width:260px;padding:16px;background:#fff;color:#111;z-index:901">
+  <b>Sign in</b><br><input id=email placeholder=Email><br><input type=password placeholder=Password><br><button>Sign in</button></div>
+<div id=age style="position:absolute;left:60px;top:200px;width:300px;padding:16px;background:#246;z-index:902">Are you 18 or older? <button>Yes</button> <button>No</button></div>
+<div id=captcha style="position:fixed;left:20px;bottom:80px;width:320px;padding:10px;background:#fff;color:#111;z-index:903">
+  Verify you are human<iframe src="http://player.test:8777/recaptcha/api2/anchor" style="width:300px;height:80px;border:0"></iframe></div>
+<div id=cookies2 style="position:fixed;left:20px;top:420px;width:300px;padding:12px;background:#333;z-index:904">We use cookies. <a href="https://www.cookiesandyou.com/">Learn more</a> <button>OK</button></div>
+<div id=news style="position:fixed;right:20px;bottom:20px;width:280px;padding:12px;background:#fff;color:#111;z-index:905"><img src="http://streamy.test:8777/poster.svg" width=60 height=60 alt=""> New movies every Friday. <a href="/newsletter">Get the list</a></div>
+<script>document.addEventListener('click', e => { if (e.target.id === 'accept') window.open('http://adnet.test:8777/ad.html?t=real-dialogs'); });</script>

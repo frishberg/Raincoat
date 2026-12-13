@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>popup-wall</title>
+<style>body{font:16px system-ui;margin:0;padding:20px;background:#111;color:#eee} #go{position:absolute;left:40px;top:80px;width:200px;height:60px;font-size:20px}</style>
+<h1>popup-wall</h1>
+<button id=go>Play</button>
+<script>
+// Real pattern: the player only starts if the ad popup opened.
+document.getElementById('go').onclick = () => {
+  const w = window.open('http://adnet.test:8777/ad.html?t=popup-wall');
+  if (!w || w.closed) { window.result = 'wall: please disable your popup blocker'; return; }
+  try { w.blur(); window.focus(); } catch (e) {}
+  window.result = 'played';
+};
+</script>

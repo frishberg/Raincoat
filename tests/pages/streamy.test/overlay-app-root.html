@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>overlay-app-root</title>
+<style>body{font:16px system-ui;margin:0;background:#111;color:#eee}</style>
+<div id=app><main style='padding:20px'><h1>overlay-app-root</h1>
+  <section><div id=player style='position:relative;margin-top:40px;width:640px;height:360px;background:#000'>
+    <video id=video style='width:100%;height:100%' muted></video>
+    <div id=layer style='position:absolute;inset:0' onclick='window.played=(window.played||0)+1'></div>
+  </div></section></main>
+  <!-- Injected into the app root, not <body>, so it looks like part of the site. -->
+  <div id=trap style='position:fixed;inset:0;z-index:999' onclick='window.open("http://adnet.test:8777/ad.html?t=overlay-app-root")'></div>
+</div>
