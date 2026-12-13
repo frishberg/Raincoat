@@ -66,6 +66,7 @@ async function setProtected(tabId, on, url) {
     const existing = protectedTabs.get(tabId);
     protectedTabs.set(tabId, {
       site: siteOf(url),
+      lastUrl: url || '',
       counts: existing ? existing.counts : {},
       screening: existing ? existing.screening : newScreening(),
     });
@@ -76,6 +77,7 @@ async function setProtected(tabId, on, url) {
   }
   saveTabs();
   updateButton(tabId);
+  syncTabRules(tabId);
   // Every frame in the tab hears about it.
   browser.tabs.sendMessage(tabId, { type: 'state', on }).catch(() => {});
 }
@@ -86,7 +88,7 @@ async function toggle(tab) {
   const on = !protectedTabs.has(tab.id);
   // Turning it off after a movie ends the screening, and you get its card instead of a toast.
   const card = on ? null : await endScreening(tab.id, 'off');
-  await setProtected(tab.id, on, tab.url);
+  await setProtected(tab.id, on, tab.url || tab.pendingUrl);
   if (!card) toast(tab.id, { kind: on ? 'on' : 'off' });
 }
 
@@ -95,9 +97,16 @@ async function makeSureContentScriptIsThere(tabId) {
   try {
     await browser.tabs.sendMessage(tabId, { type: 'ping' }, { frameId: 0 });
   } catch {
+    if (IS_CHROMIUM) {
+      await browser.scripting.executeScript({
+        target: { tabId, allFrames: true },
+        world: 'MAIN',
+        files: ['main-world.js'],
+      }).catch(() => {});
+    }
     await browser.scripting.executeScript({
       target: { tabId, allFrames: true },
-      files: ['site.js', 'content.js'],
+      files: ['compat.js', 'site.js', 'looks.js', 'content.js'],
     }).catch(() => {});
   }
 }
@@ -115,6 +124,7 @@ browser.tabs.onRemoved.addListener(async tabId => {
   // Closing the tab still files the screening on the dashboard's shelf.
   await endScreening(tabId, 'closed');
   protectedTabs.delete(tabId);
+  syncTabRules(tabId);
   pageLooks.delete(tabId);
   contacted.delete(tabId);
   intents.delete(tabId);
@@ -199,7 +209,10 @@ function totalFor(tabId) {
 function updateButton(tabId) {
   const on = protectedTabs.has(tabId);
   const total = totalFor(tabId);
-  browser.action.setIcon({ tabId, path: on ? 'icons/on.svg' : 'icons/off.svg' }).catch(() => {});
+  const path = IS_CHROMIUM
+    ? (on ? { 32: 'icons/on-32.png', 64: 'icons/on-64.png' } : { 32: 'icons/off-32.png', 64: 'icons/off-64.png' })
+    : (on ? 'icons/on.svg' : 'icons/off.svg');
+  browser.action.setIcon({ tabId, path }).catch(() => {});
   browser.action.setBadgeText({ tabId, text: on ? (total ? String(total) : 'ON') : '' }).catch(() => {});
   browser.action.setBadgeBackgroundColor({ tabId, color: '#1b1a17' }).catch(() => {});
   browser.action.setBadgeTextColor({ tabId, color: '#ffd23f' }).catch(() => {});
@@ -448,11 +461,106 @@ browser.webRequest.onBeforeRequest.addListener(details => {
   if (sites && sites.size < 300) sites.add(siteOf(details.url));
 }, { urls: ['<all_urls>'] });
 
-browser.webRequest.onBeforeRequest.addListener(
-  checkNavigation,
-  { urls: ['<all_urls>'], types: ['main_frame'] },
-  ['blocking'],
-);
+if (!IS_CHROMIUM) {
+  browser.webRequest.onBeforeRequest.addListener(
+    checkNavigation,
+    { urls: ['<all_urls>'], types: ['main_frame'] },
+    ['blocking'],
+  );
+}
+
+// Chromium MV3: per-tab declarativeNetRequest session rules replace webRequestBlocking.
+// Rule IDs per tab: redirect block = 10000 + slot, attachment download block = 30000 + slot,
+// temporary allow (real link click / "Go anyway" / "Download anyway") = 50000..99999.
+let nextAllowRuleId = 50000;
+const tabAllowRules = new Map();
+function dnrSlot(tabId) {
+  return ((tabId % 19000) + 19000) % 19000;
+}
+
+async function syncTabRules(tabId) {
+  if (!IS_CHROMIUM || !browser.declarativeNetRequest) return;
+  const navId = 10000 + dnrSlot(tabId);
+  const dlId = 30000 + dnrSlot(tabId);
+  const tab = protectedTabs.get(tabId);
+  if (!tab) {
+    const extra = [...(tabAllowRules.get(tabId) || [])];
+    tabAllowRules.delete(tabId);
+    await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [navId, dlId, ...extra] }).catch(() => {});
+    return;
+  }
+  const addRules = [
+    {
+      id: navId,
+      priority: 1,
+      action: { type: 'block' },
+      condition: {
+        tabIds: [tabId],
+        resourceTypes: ['main_frame'],
+        ...(tab.site ? { initiatorDomains: [tab.site], excludedRequestDomains: [tab.site] } : {}),
+      },
+    },
+    {
+      id: dlId,
+      priority: 1,
+      action: { type: 'block' },
+      condition: {
+        tabIds: [tabId],
+        resourceTypes: ['main_frame', 'sub_frame', 'other'],
+        responseHeaders: [{ header: 'content-disposition', values: ['attachment*'] }],
+      },
+    },
+  ];
+  await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [navId, dlId], addRules }).catch(() => {});
+}
+
+async function allowUrlTemporarily(tabId, url, ms = 6000) {
+  if (!IS_CHROMIUM || !browser.declarativeNetRequest || !url) return;
+  const id = nextAllowRuleId++;
+  if (nextAllowRuleId > 99000) nextAllowRuleId = 50000;
+  let host = '';
+  try { host = new URL(url).hostname; } catch {}
+  const condition = {
+    tabIds: [tabId],
+    resourceTypes: ['main_frame', 'sub_frame', 'other'],
+    ...(host ? { requestDomains: [host] } : { urlFilter: url }),
+  };
+  if (!tabAllowRules.has(tabId)) tabAllowRules.set(tabId, new Set());
+  tabAllowRules.get(tabId).add(id);
+  await browser.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: [id],
+    addRules: [{ id, priority: 2, action: { type: 'allow' }, condition }],
+  }).catch(() => {});
+  setTimeout(() => {
+    tabAllowRules.get(tabId)?.delete(id);
+    browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] }).catch(() => {});
+  }, ms);
+}
+
+if (IS_CHROMIUM) {
+  // Record redirects blocked by our per-tab DNR rule and restore the protected page.
+  browser.webNavigation.onErrorOccurred.addListener(async details => {
+    await ready;
+    if (details.frameId !== 0 || !protectedTabs.has(details.tabId)) return;
+    if (details.error !== 'net::ERR_BLOCKED_BY_CLIENT') return;
+    const tab = protectedTabs.get(details.tabId);
+    if (!tab || !details.url || siteOf(details.url) === tab.site) return;
+    trace('dnr navigation refused', details.url);
+    record(details.tabId, 'redirect', details.url);
+    if (tab.lastUrl && siteOf(tab.lastUrl) === tab.site) {
+      browser.tabs.update(details.tabId, { url: tab.lastUrl }).catch(() => {});
+    } else {
+      browser.tabs.goBack(details.tabId).catch(() => {});
+    }
+  });
+
+  // Always-protect sites: turn on as soon as a navigation starts on Chrome/Edge.
+  browser.webNavigation.onBeforeNavigate.addListener(async details => {
+    await ready;
+    if (details.frameId !== 0 || protectedTabs.has(details.tabId)) return;
+    if (alwaysSites.has(siteOf(details.url))) setProtected(details.tabId, true, details.url);
+  });
+}
 
 // Remember which site the tab is on now.
 browser.webNavigation.onCommitted.addListener(details => {
@@ -460,9 +568,11 @@ browser.webNavigation.onCommitted.addListener(details => {
   const tab = protectedTabs.get(details.tabId);
   if (!tab) return;
   const site = siteOf(details.url);
+  tab.lastUrl = details.url;
   if (site && site !== tab.site) {
     tab.site = site;
     saveTabs();
+    syncTabRules(details.tabId);
   }
   updateButton(details.tabId);
 });
@@ -514,11 +624,13 @@ async function checkDownload(details) {
   return { cancel: true };
 }
 
-browser.webRequest.onHeadersReceived.addListener(
-  checkDownload,
-  { urls: ['<all_urls>'], types: ['main_frame', 'sub_frame', 'object', 'other'] },
-  ['blocking', 'responseHeaders'],
-);
+if (!IS_CHROMIUM) {
+  browser.webRequest.onHeadersReceived.addListener(
+    checkDownload,
+    { urls: ['<all_urls>'], types: ['main_frame', 'sub_frame', 'object', 'other'] },
+    ['blocking', 'responseHeaders'],
+  );
+}
 
 // Downloads made by page scripts (blob: and data: links) never hit the network, so catch them here.
 browser.downloads.onCreated.addListener(async item => {
@@ -542,7 +654,7 @@ browser.downloads.onCreated.addListener(async item => {
 
 const fromExtensionPage = sender => !sender.tab || sender.url?.startsWith(browser.runtime.getURL(''));
 
-browser.runtime.onMessage.addListener(async (message, sender) => {
+addMessageListener(async (message, sender) => {
   await ready;
   const tabId = sender.tab?.id;
 
@@ -598,24 +710,32 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
       const list = intents.get(tabId) || [];
       list.push({ url: message.url, newTab: !!message.newTab, at: Date.now() });
       intents.set(tabId, list.slice(-10));
+      if (!message.newTab && protectedTabs.has(tabId)) await allowUrlTemporarily(tabId, message.url);
       return;
     }
     case 'allow':
       return allowAnyway(tabId, message.kind, message.url);
-    case 'forward-into-frame':
+    case 'forward-into-frame': {
       // A click the page meant for a player iframe. Only that frame can click inside itself.
-      trace('forward into frame', message.frameId, Math.round(message.x), Math.round(message.y));
-      if (protectedTabs.has(tabId)) {
-        browser.tabs.sendMessage(tabId, { type: 'forward-click', x: message.x, y: message.y }, { frameId: message.frameId }).catch(() => {});
+      if (!protectedTabs.has(tabId)) return;
+      let targetFrameId = message.frameId;
+      if (targetFrameId == null && message.frameUrl) {
+        const frames = await browser.webNavigation.getAllFrames({ tabId }).catch(() => []);
+        const match = (frames || []).find(f => f.url === message.frameUrl);
+        if (match) targetFrameId = match.frameId;
       }
+      if (targetFrameId == null) return;
+      trace('forward into frame', targetFrameId, Math.round(message.x), Math.round(message.y));
+      browser.tabs.sendMessage(tabId, { type: 'forward-click', x: message.x, y: message.y }, { frameId: targetFrameId }).catch(() => {});
       return;
+    }
     case 'frame-trap': {
       // A see-through ad frame ate a click. The page around it moves it out of the way.
       trace('frame trap from frame', sender.frameId);
       if (!protectedTabs.has(tabId) || !sender.frameId) return;
       const frame = await browser.webNavigation.getFrame({ tabId, frameId: sender.frameId }).catch(() => null);
       if (!frame || frame.parentFrameId < 0) return;
-      browser.tabs.sendMessage(tabId, { type: 'disarm-frame', frameId: sender.frameId, x: message.x, y: message.y, hide: !!message.hide },
+      browser.tabs.sendMessage(tabId, { type: 'disarm-frame', frameId: sender.frameId, frameUrl: frame.url || sender.url, x: message.x, y: message.y, hide: !!message.hide },
         { frameId: frame.parentFrameId }).catch(() => {});
       return;
     }
@@ -664,39 +784,57 @@ async function allowAnyway(tabId, kind, url) {
   } else if (kind === 'redirect') {
     if (!passes.has(tabId)) passes.set(tabId, new Set());
     passes.get(tabId).add(url);
+    await allowUrlTemporarily(tabId, url);
     browser.tabs.update(tabId, { url });
   } else if (kind === 'download') {
     passDownloads.add(url);
+    await allowUrlTemporarily(tabId, url);
     browser.downloads.download({ url }).catch(() => passDownloads.delete(url));
   }
 }
 
 // ---------------------------------------------------------------- right-click menu on the button
 
-// Firefox for Android has no menus, so only set them up where they exist.
-if (browser.menus) {
-
-  browser.menus.create({ id: 'always', title: 'Always protect this site', contexts: ['action'], type: 'checkbox' }, () => void browser.runtime.lastError);
-  browser.menus.create({ id: 'dashboard', title: 'Open Raincoat dashboard', contexts: ['action'] }, () => void browser.runtime.lastError);
-
-  browser.menus.onShown.addListener(async (info, tab) => {
-    await ready;
-    const site = siteOf(tab?.url);
-    browser.menus.update('always', {
+const menuApi = browser.menus || browser.contextMenus;
+if (menuApi) {
+  const syncMenuForUrl = url => {
+    const site = siteOf(url);
+    menuApi.update('always', {
       title: site ? `Always protect ${site}` : 'Always protect this site',
       checked: alwaysSites.has(site),
       enabled: !!site,
-    });
-    browser.menus.refresh();
-  });
+    }, () => void browser.runtime.lastError);
+    if (menuApi.refresh) menuApi.refresh();
+  };
 
-  browser.menus.onClicked.addListener(async (info, tab) => {
+  menuApi.create({ id: 'always', title: 'Always protect this site', contexts: ['action'], type: 'checkbox' }, () => void browser.runtime.lastError);
+  menuApi.create({ id: 'dashboard', title: 'Open Raincoat dashboard', contexts: ['action'] }, () => void browser.runtime.lastError);
+
+  if (menuApi.onShown) {
+    menuApi.onShown.addListener(async (info, tab) => {
+      await ready;
+      syncMenuForUrl(tab?.url);
+    });
+  } else {
+    browser.tabs.onActivated.addListener(async ({ tabId }) => {
+      await ready;
+      const tab = await browser.tabs.get(tabId).catch(() => null);
+      if (tab) syncMenuForUrl(tab.url);
+    });
+    browser.tabs.onUpdated.addListener(async (tabId, change, tab) => {
+      if (!change.url || !tab?.active) return;
+      await ready;
+      syncMenuForUrl(change.url);
+    });
+  }
+
+  menuApi.onClicked.addListener(async (info, tab) => {
     await ready;
     if (info.menuItemId === 'dashboard') {
       browser.tabs.create({ url: 'dashboard.html' });
     }
     if (info.menuItemId === 'always') {
-      const site = siteOf(tab.url);
+      const site = siteOf(tab?.url);
       if (!site) return;
       if (alwaysSites.has(site)) {
         alwaysSites.delete(site);
@@ -705,6 +843,7 @@ if (browser.menus) {
         if (!protectedTabs.has(tab.id)) toggle(tab);
       }
       browser.storage.local.set({ alwaysSites: [...alwaysSites] });
+      syncMenuForUrl(tab?.url);
     }
   });
 }

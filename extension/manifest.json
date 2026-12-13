@@ -34,6 +34,7 @@
   ],
   "background": {
     "scripts": [
+      "compat.js",
       "site.js",
       "vibe-model.js",
       "background.js"
@@ -57,6 +58,7 @@
         "<all_urls>"
       ],
       "js": [
+        "compat.js",
         "site.js",
         "looks.js",
         "content.js"

@@ -15,6 +15,33 @@
   const page = window.wrappedJSObject;
   const isTop = window === window.top;
   let on = false;
+  let mainNonce = null;
+
+  function syncMainWorld() {
+    if (!mainNonce) return;
+    try {
+      document.dispatchEvent(new CustomEvent('__rc_state_' + mainNonce, { detail: { on } }));
+    } catch {}
+  }
+
+  if (!page) {
+    // Chromium MV3: pair once with main-world.js over a secret nonce before page scripts run.
+    const attachMain = e => {
+      if (mainNonce || !e || typeof e.detail !== 'string') return;
+      mainNonce = e.detail;
+      document.removeEventListener('__rc_boot', attachMain, true);
+      document.addEventListener('__rc_report_' + mainNonce, ev => {
+        const d = ev && ev.detail;
+        if (!d) return;
+        if (d.type === 'blocked') report(d.kind, d.detail);
+        else if (d.type === 'vibe-signal') noticeWhileOff(d.kind);
+        else if (d.type === 'click-blocked') noteBlockedDuringClick();
+      }, true);
+      syncMainWorld();
+    };
+    document.addEventListener('__rc_boot', attachMain, true);
+    document.dispatchEvent(new CustomEvent('__rc_hello'));
+  }
 
   // ------------------------------------------------------------ talking to the background
 
@@ -35,14 +62,14 @@
     if (isTop) readLooksSoon();
   });
 
-  browser.runtime.onMessage.addListener(message => {
+  addMessageListener(message => {
     if (message.type === 'ping') return Promise.resolve('pong');
     if (message.type === 'state') setOn(message.on);
     if (message.type === 'toast' && isTop) showToast(message);
     if (message.type === 'alarm' && isTop) showAlarm(message.text);
     if (message.type === 'card' && isTop) showCard(message.card);
     if (message.type === 'forward-click' && on) forwardClick(message.x, message.y);
-    if (message.type === 'disarm-frame' && on) disarmFrame(message.frameId, message.x, message.y, message.hide);
+    if (message.type === 'disarm-frame' && on) disarmFrame(message.frameId, message.x, message.y, message.hide, message.frameUrl);
     if (message.type === 'vibe-signal' && isTop) addSignal(message.kind);
     if (message.type === 'flush-watch') {
       sampleVideos();
@@ -52,6 +79,7 @@
 
   function setOn(value) {
     on = !!value;
+    syncMainWorld();
     if (on) {
       everOn = true;
       hideVibe();
@@ -429,7 +457,7 @@
     for (let i = 0; i < frames.length; i++) guardChildWindow(frames[i].contentWindow);
   }
 
-  installGuards(page);
+  if (page) installGuards(page);
 
   // Our listeners are added before any page script runs, so they go first. Stopping the event
   // here means the page's own copy handlers (which swap what you copied) never run.
@@ -463,7 +491,11 @@
   window.addEventListener('pointerdown', event => {
     if (!on || !event.isTrusted) return;
     const link = linkFrom(event.composedPath()[0]);
-    if (link) hrefAtPress.set(link, link.href);
+    if (link) {
+      hrefAtPress.set(link, link.href);
+      // Chromium DNR rules update asynchronously; pre-allow real visible links on press.
+      if (IS_CHROMIUM) recordIntent(event, event.button === 1);
+    }
     // Tell the background a new tab might be coming, so it waits for the click before deciding.
     if (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey || (link && opensNewTab(link.target))) {
       send({ type: 'expect' });
@@ -792,6 +824,7 @@
       const inside = pointInside(real, x, y);
       const frameId = frameIdOf(real);
       if (frameId !== null) send({ type: 'forward-into-frame', frameId, x: inside.x, y: inside.y });
+      else if (real.src) send({ type: 'forward-into-frame', frameUrl: absolute(real.src), x: inside.x, y: inside.y });
       return;
     }
     const link = linkFrom(real);
@@ -826,10 +859,12 @@
 
   // A child frame said "I'm a see-through ad frame and I just ate a click at (x, y)".
   // With `hide`, the frame was a popup that's been emptied: remove it from view entirely.
-  function disarmFrame(frameId, x, y, hide) {
+  function disarmFrame(frameId, x, y, hideFrame, frameUrl) {
     for (const frame of document.querySelectorAll('iframe, frame')) {
-      if (frameIdOf(frame) !== frameId) continue;
-      if (hide) {
+      const fid = frameIdOf(frame);
+      const match = fid !== null ? fid === frameId : (frameUrl && frame.src && absolute(frame.src) === frameUrl);
+      if (!match) continue;
+      if (hideFrame) {
         hide(frame);
         return;
       }

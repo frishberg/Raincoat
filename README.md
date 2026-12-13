@@ -41,6 +41,27 @@ Everything runs in your browser, on your computer. The model ships inside the ad
 
 No catch. It's a hobby project I built because I needed it, and it's open source. No account, no ads, no tracking, no money. If you're like so into this that you need to give something to someone, please give it to the [Alzheimer's Association](https://www.alz.org/).
 
+## Building & testing (Firefox, Chrome & Edge)
+
+One shared codebase in `extension/` builds for **Firefox** and **Chromium MV3** (**Google Chrome**, **Microsoft Edge**, Brave, Opera, Arc, Vivaldi):
+
+```bash
+node build.mjs
+```
+
+This writes unpacked extensions and store-ready zips to `dist/`:
+
+- `dist/firefox/` and `dist/raincoat-firefox.zip` (Firefox Add-ons)
+- `dist/chrome/` and `dist/raincoat-chrome-edge.zip` (Chrome Web Store & Microsoft Edge Add-ons)
+
+To run the end-to-end test suites:
+
+```bash
+node tests/title.test.mjs
+node tests/run.mjs         # Firefox E2E (152 checks)
+node tests/run-chrome.mjs  # Chrome / Edge MV3 E2E (19 checks)
+```
+
 ## License
 
 MIT. See [LICENSE](LICENSE). The movie frame in the screenshot is from [Charge](https://studio.blender.org/films/charge/) (Blender Studio, CC BY 4.0). Made by [Aron Frishberg](https://aronfrishberg.com/).
